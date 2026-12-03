@@ -8,7 +8,8 @@ With this code you can:
 
 - **solve** the game: find the best budget transfer between two city agencies, and the attacker's best answer
 - **draw** Figures 2–9
-- **check** the math in four ways: algebra, random games, small exact games, and computer proofs (Z3 and Lean)
+- **check** the math: algebra, random games, small exact games, the games in the figures
+- **prove** it: Theorem 5 is fully proved in Lean 4 (and its steps in Z3)
 
 ![The Smart City Defense Game](figures/model.png)
 
@@ -135,8 +136,9 @@ Percentage axes reach above 100 only to leave room for the legend.
 | `python -m validate.check_formulas` | checks the paper's formulas (SymPy) | all 29 correct: 19 by algebra, 10 by 40-digit numbers | 4 s |
 | `python -m validate.check_theorems` | plays random games and searches for a better move than the theorems give | none found | 45 s |
 | `python -m validate.check_blotto` | solves small Blotto games exactly, to test `payoff_exact` | largest gap 0.022 of the total value, at the finest grid | 12 s |
+| `python -m validate.check_figures` | searches for a better move in the 565 equilibria drawn in the figures, with `payoff_exact` | none found | 25 s |
 | `python -m validate.check_z3` | proves the steps of Theorem 5 (Z3) | all 99 proved: about 96 by Z3, the rest by Lean (the split depends on your computer) | 3 min |
-| `lake build` (in `lean/`) | proves the TO's best split (Lean 4) | proved | long the first time |
+| `lake build` (in `lean/`) | proves all of Theorem 5 (Lean 4) | proved | long the first time |
 
 The proofs take the payoffs of Eq. 11 as given (known Colonel Blotto results).
 
@@ -151,13 +153,28 @@ lake build
 ```
 
 It worked if the last lines list only `propext`, `Classical.choice` and `Quot.sound`.
-These are Lean's standard axioms. If you see `sorryAx`, a proof is missing.
+These are Lean's standard axioms. If you see `sorryAx`, a proof is missing. Warnings about `module` are harmless.
 
-| Theorem in `lean/Scdg.lean` | What it says |
+The main theorems (in `lean/Scdg/Theorem5.lean`):
+
+| Theorem | What it says |
 |---|---|
-| `best_split` | the formula gives the TO's best split |
-| `best_split_unique` | it is the only best split, when the layers are not equally attractive |
-| `tie` | when they are equally attractive, all splits that stay within `d1` and `d2` are equally good |
+| `stage2` | the TO's split of Theorem 5 is the only best one, if the layers are not equally attractive |
+| `stage2_tie_weak`, `stage2_tie_strong` | all best splits, if the layers are equally attractive |
+| `theorem5` | exactly the transfers of cases (i) to (iv) are equilibria, whenever the TO plays a best split |
+| `theorem5_swap` | the same with the two agencies exchanged |
+| `theorem5_tie` | no transfer, if the layers are equally attractive from the start |
+| `spne_exists` | an SPNE exists for all budgets and values |
+| `nobody_worse` | no agency is worse off than without a transfer, and the receiver of a transfer gains |
+
+The proof in plain words:
+
+1. An agency's payoff depends only on how strong the attack on it is, compared to its own budget.
+   A stronger attack means a smaller payoff.
+2. Giving more than the point where both layers are equally attractive never pays. Giving budget
+   back never pays either. So the donor simply picks the transfer that makes the attack on itself smallest.
+3. The size of that attack depends on one number only (`q` in `lean/Scdg/Compare.lean`). Finding its
+   minimum gives cases (i) to (iv).
 
 ## Folder structure
 
@@ -172,9 +189,11 @@ validate/
   check_formulas.py      formulas (SymPy)
   check_theorems.py      random games
   check_blotto.py        small exact Blotto games
+  check_figures.py       the games in the figures
   check_z3.py            proofs by Z3
 lean/
-  Scdg.lean              proof in Lean 4
+  Scdg.lean              start here: lists the files and the theorems
+  Scdg/                  proof of Theorem 5 in Lean 4
 requirements.txt         Python packages
 CITATION.cff             how to cite (GitHub reads it)
 LICENSE                  MIT

@@ -6,7 +6,7 @@ For every claim, Z3 searches for a counterexample over ALL real numbers.
     PROVED   there is none
     WRONG    there is one; it is printed
     UNKNOWN  Z3 gave up
-    LEAN     Z3 gave up, but lean/Scdg.lean proves the claim (stage 2 only)
+    LEAN     Z3 gave up, but lean/Scdg/Split.lean proves the claim
     EMPTY    the assumptions contradict each other, so the proof means nothing
 The run passes if every claim is PROVED or LEAN.
 
