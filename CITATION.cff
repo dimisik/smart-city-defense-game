@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "Smart City Defense Game: code"
+type: software
+license: MIT
+authors:
+  - family-names: Sikeridis
+    given-names: Dimitrios
+  - family-names: Devetsikiotis
+    given-names: Michael
+preferred-citation:
+  type: generic
+  title: "Smart City Defense Game: Strategic Resource Management during Socio-Cyber-Physical Attacks"
+  authors:
+    - family-names: Sikeridis
+      given-names: Dimitrios
+    - family-names: Devetsikiotis
+      given-names: Michael
+  year: 2022
+  identifiers:
+    - type: other
+      value: "arXiv:2201.11342"
+  url: "https://arxiv.org/abs/2201.11342"

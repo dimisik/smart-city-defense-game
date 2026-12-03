@@ -1,0 +1,203 @@
+# Smart City Defense Game (SCDG)
+
+Python code for the paper **"Smart City Defense Game: Strategic Resource Management during
+Socio-Cyber-Physical Attacks"** by Dimitrios Sikeridis and Michael Devetsikiotis
+([arXiv:2201.11342](https://arxiv.org/abs/2201.11342)).
+
+With this code you can:
+
+- **solve** the game: find the best budget transfer between two city agencies, and the attacker's best answer
+- **draw** Figures 2–9
+- **check** the math in four ways: algebra, random games, small exact games, and computer proofs (Z3 and Lean)
+
+![The Smart City Defense Game](figures/model.png)
+
+## The game
+
+There are three players:
+
+| Player | Protects or attacks | Budget |
+|---|---|---|
+| Emergency Service Agency (ESA) | protects the physical layer (layer 1) | `c1` |
+| ICT agency | protects the cyber-social layer (layer 2) | `c2` |
+| Terrorist Organization (TO) | attacks both layers | `tau` |
+
+The game has three steps:
+
+1. **Transfer.** The agencies may move budget between them. The new budgets are `d1` and `d2`.
+2. **Split.** The TO sees `d1` and `d2`, then splits its budget: `tau = tau1 + tau2`.
+3. **Fight.** Each layer is a Colonel Blotto game: both sides spread their budget over the targets,
+   and whoever puts more on a target wins it.
+
+`phi1` and `phi2` are the total values of the layers (number of targets × value of one target).
+
+A transfer happens only if it leaves no agency worse off. The solution is a subgame perfect
+Nash equilibrium (SPNE): no player can gain by changing its own plan at any step.
+
+## Quick start
+
+You need Python 3.10 or newer. Run everything from this folder.
+
+**Windows**
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+**Linux / macOS**
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Test that it works (about 1 minute; the last line should say `PASS`):
+
+```
+python -m validate.check_theorems
+```
+
+## Solve your own game
+
+```python
+from scdg import model
+
+game = dict(phi1=800, phi2=800, c1=1000, c2=200, tau=900)
+
+eq = model.spne(**game)
+print(eq)
+# Equilibrium(case='Thm4', donor=1, low=169.23..., high=169.23..., high_needs_tie_break=False)
+
+r = eq.net_transfer
+print(model.stage1_payoffs(**game, r=0))    # (618.9, 178.9)  no transfer
+print(model.stage1_payoffs(**game, r=r, tie_layer=eq.tie_layer))   # (633.3, 266.7)  best transfer
+
+d1, d2 = game["c1"] - r, game["c2"] + r
+print(model.to_best_response(800, 800, d1, d2, 900, eq.tie_layer))   # (346.2, 553.8)  the TO's split
+```
+
+(Numbers in the comments are rounded.) Here the ESA gives 169.2 to the ICT agency, and **both** agencies gain.
+
+What `spne` returns:
+
+| Field | Meaning |
+|---|---|
+| `case` | which case of the solution applies (table below) |
+| `donor` | who gives: 1 = ESA, 2 = ICT agency, 0 = nobody. The donor's best transfer can still be 0 |
+| `low`, `high` | smallest and largest best transfer (never negative) |
+| `high_needs_tie_break` | `True` if `high` is best only when the TO breaks a tie in the donor's favor |
+| `net_transfer` | `high` with a sign: positive means ESA → ICT, negative means ICT → ESA |
+| `tie_layer` | the layer the TO attacks first if both are equally attractive; pass it to the functions below |
+
+| `case` | Meaning |
+|---|---|
+| `"Thm3"` | strong TO (Theorem 3 and its extension in Theorem 5) |
+| `"Thm4"` | TO in between (Theorem 4 and its extension in Theorem 5) |
+| `"cap"` | the best transfer makes both layers equally attractive to the TO |
+| `"flat"` | every transfer from `low` to `high` is equally good (includes Theorem 2) |
+| `"none"` | the layers are already equally attractive: no transfer |
+
+`spne` accepts only positive numbers and raises a `ValueError` otherwise.
+
+Main functions in `scdg/model.py`:
+
+| Function | Gives |
+|---|---|
+| `spne` | the equilibrium transfer, for any budgets (Theorem 5) |
+| `to_best_response` | the TO's best split |
+| `stage1_payoffs` | both agencies' payoffs after a transfer |
+| `payoff_agency`, `payoff_to` | payoffs of one fight with very many targets |
+| `payoff_exact` | an agency's payoff in one fight with a finite number of targets (3 or more) |
+| `city_optimal_transfer` | the transfer that is best for both agencies *together* |
+
+Equation, theorem and figure numbers in the code and in this file are those of the paper.
+`spne` uses the payoffs for very many targets (Eq. 11). The figures use that transfer and the
+matching TO split, and then compute the payoffs shown with `payoff_exact` (Eq. 9).
+
+## Draw the figures
+
+| Command | Result | Time |
+|---|---|---|
+| `python make_figures.py` | Figures 2–9 in `figures/` | 30 s |
+| `python make_figures.py --numbers` | no figures, only the numbers behind Figures 7–9 | 1 s |
+
+Drawing needs **LaTeX** (with the `times` and `newtxmath` packages), **`dvipng`**, and **`pdftoppm`**
+(part of Poppler). TeX Live includes all three. `--numbers` needs none of them.
+Percentage axes reach above 100 only to leave room for the legend.
+
+## Check the math
+
+| Command | What it does | Result | Time |
+|---|---|---|---|
+| `python -m validate.check_formulas` | checks the paper's formulas (SymPy) | all 29 correct: 19 by algebra, 10 by 40-digit numbers | 4 s |
+| `python -m validate.check_theorems` | plays random games and searches for a better move than the theorems give | none found | 45 s |
+| `python -m validate.check_blotto` | solves small Blotto games exactly, to test `payoff_exact` | largest gap 0.022 of the total value, at the finest grid | 12 s |
+| `python -m validate.check_z3` | proves the steps of Theorem 5 (Z3) | all 99 proved: about 96 by Z3, the rest by Lean (the split depends on your computer) | 3 min |
+| `lake build` (in `lean/`) | proves the TO's best split (Lean 4) | proved | long the first time |
+
+The proofs take the payoffs of Eq. 11 as given (known Colonel Blotto results).
+
+### Lean proof (optional)
+
+You need [elan](https://github.com/leanprover/elan) (it installs Lean 4.36.0 for you) and several GB of disk space.
+
+```
+cd lean
+lake exe cache get
+lake build
+```
+
+It worked if the last lines list only `propext`, `Classical.choice` and `Quot.sound`.
+These are Lean's standard axioms. If you see `sorryAx`, a proof is missing.
+
+| Theorem in `lean/Scdg.lean` | What it says |
+|---|---|
+| `best_split` | the formula gives the TO's best split |
+| `best_split_unique` | it is the only best split, when the layers are not equally attractive |
+| `tie` | when they are equally attractive, all splits that stay within `d1` and `d2` are equally good |
+
+## Folder structure
+
+```
+scdg/
+  model.py               the game: payoffs, TO's best split, equilibrium
+  vector.py              the same for many values at once (used by the figures)
+make_figures.py          data and drawing of Figures 2-9
+figures_style.py         fonts, colors and layout of the figures
+figures/                 finished figures (PDF and PNG)
+validate/
+  check_formulas.py      formulas (SymPy)
+  check_theorems.py      random games
+  check_blotto.py        small exact Blotto games
+  check_z3.py            proofs by Z3
+lean/
+  Scdg.lean              proof in Lean 4
+requirements.txt         Python packages
+CITATION.cff             how to cite (GitHub reads it)
+LICENSE                  MIT
+```
+
+## Tested with
+
+Windows 11, Python 3.12.10, numpy 2.5.5, scipy 1.18.1, matplotlib 3.11.2, sympy 1.14.0,
+z3-solver 5.4.1.0, Lean 4.36.0 with Mathlib 4.36.0.
+
+## Cite
+
+```bibtex
+@misc{sikeridis2022scdg,
+  title         = {Smart City Defense Game: Strategic Resource Management during Socio-Cyber-Physical Attacks},
+  author        = {Sikeridis, Dimitrios and Devetsikiotis, Michael},
+  year          = {2022},
+  eprint        = {2201.11342},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.GT}
+}
+```
+
+## License
+
+[MIT](LICENSE). You may use, change and share the code. Please keep the copyright and license notice.
