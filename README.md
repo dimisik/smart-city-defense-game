@@ -9,7 +9,7 @@ With this code you can:
 - **solve** the game: find the best budget transfer between two city agencies, and the attacker's best answer
 - **draw** Figures 2–9
 - **check** the math: algebra, random games, small exact games, the games in the figures
-- **prove** it: Theorem 5 is fully proved in Lean 4 (and its steps in Z3)
+- **prove** it: Theorems 2 to 5 are fully proved in Lean 4 (and the steps of Theorem 5 in Z3)
 
 ![The Smart City Defense Game](figures/model.png)
 
@@ -115,6 +115,8 @@ Main functions in `scdg/model.py`:
 | `city_optimal_transfer` | the transfer that is best for both agencies *together* |
 
 Equation, theorem and figure numbers in the code and in this file are those of the paper.
+Step numbers are those of the proof of Theorem 5 in the journal version, which has Steps 1–7.
+The proof in arXiv v2 has Steps 1–4; they are Steps 2–5 here.
 `spne` uses the payoffs for very many targets (Eq. 11). The figures use that transfer and the
 matching TO split, and then compute the payoffs shown with `payoff_exact` (Eq. 9).
 
@@ -122,7 +124,8 @@ matching TO split, and then compute the payoffs shown with `payoff_exact` (Eq. 9
 
 | Command | Result | Time |
 |---|---|---|
-| `python make_figures.py` | Figures 2–9 in `figures/` | 30 s |
+| `python make_figures.py` | Figures 2–9 in `figures/`, one file per panel | 30 s |
+| `python figures_springer.py` | Figures 2–9 in the layout of the journal version, one file per figure, in `figures_springer/` | 10 s |
 | `python make_figures.py --numbers` | no figures, only the numbers behind Figures 7–9 | 1 s |
 
 Drawing needs **LaTeX** (with the `times` and `newtxmath` packages), **`dvipng`**, and **`pdftoppm`**
@@ -138,7 +141,7 @@ Percentage axes reach above 100 only to leave room for the legend.
 | `python -m validate.check_blotto` | solves small Blotto games exactly, to test `payoff_exact` | largest gap 0.022 of the total value, at the finest grid | 12 s |
 | `python -m validate.check_figures` | searches for a better move in the 565 equilibria drawn in the figures, with `payoff_exact` | none found | 25 s |
 | `python -m validate.check_z3` | proves the steps of Theorem 5 (Z3) | all 99 proved: about 96 by Z3, the rest by Lean (the split depends on your computer) | 3 min |
-| `lake build` (in `lean/`) | proves all of Theorem 5 (Lean 4) | proved | long the first time |
+| `lake build` (in `lean/`) | proves Theorems 2 to 5 (Lean 4) | proved | long the first time |
 
 The proofs take the payoffs of Eq. 11 as given (known Colonel Blotto results).
 
@@ -155,7 +158,7 @@ lake build
 It worked if the last lines list only `propext`, `Classical.choice` and `Quot.sound`.
 These are Lean's standard axioms. If you see `sorryAx`, a proof is missing. Warnings about `module` are harmless.
 
-The main theorems (in `lean/Scdg/Theorem5.lean`):
+The main theorems of Theorem 5 (in `lean/Scdg/Theorem5.lean`):
 
 | Theorem | What it says |
 |---|---|
@@ -166,6 +169,20 @@ The main theorems (in `lean/Scdg/Theorem5.lean`):
 | `theorem5_tie` | no transfer, if the layers are equally attractive from the start |
 | `spne_exists` | an SPNE exists for all budgets and values |
 | `nobody_worse` | no agency is worse off than without a transfer, and the receiver of a transfer gains |
+
+Theorems 2, 3 and 4 (in `lean/Scdg/Special.lean`) are proved as special cases of Theorem 5,
+as in Step 6 of its proof:
+
+| Theorem | What it says |
+|---|---|
+| `theorem2_split`, `theorem3_split`, `theorem4_split` | the TO's split in Theorems 2, 3 and 4 |
+| `theorem2`, `theorem2_swap` | every transfer of the family in Theorem 2 is an equilibrium |
+| `theorem3`, `theorem3_swap` | the transfer of Theorem 3 is the only equilibrium |
+| `theorem4`, `theorem4_swap` | the transfer of Theorem 4 is the only equilibrium |
+
+The payoffs of Eq. 11 hold for every budget ratio, so the lower bounds `2/|Θᵢ|` in Theorems 2-4
+always hold and are left out. In Theorem 2 the condition `τ < c₂ + r̄` is not needed: it follows
+from the others.
 
 The proof in plain words:
 
@@ -184,6 +201,7 @@ scdg/
   vector.py              the same for many values at once (used by the figures)
 make_figures.py          data and drawing of Figures 2-9
 figures_style.py         fonts, colors and layout of the figures
+figures_springer.py      the same figures in the layout of the journal version
 figures/                 finished figures (PDF and PNG)
 validate/
   check_formulas.py      formulas (SymPy)
@@ -193,7 +211,7 @@ validate/
   check_z3.py            proofs by Z3
 lean/
   Scdg.lean              start here: lists the files and the theorems
-  Scdg/                  proof of Theorem 5 in Lean 4
+  Scdg/                  proofs of Theorems 2 to 5 in Lean 4
 requirements.txt         Python packages
 CITATION.cff             how to cite (GitHub reads it)
 LICENSE                  MIT

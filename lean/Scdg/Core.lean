@@ -2,7 +2,7 @@ import Mathlib
 import Scdg.Link
 
 /-!
-Stage 1: what an equilibrium is, and Steps 1-3 of the proof of Theorem 5.
+Stage 1: what an equilibrium is, and Steps 2-4 of the proof of Theorem 5.
 
 `core` says that the equilibria are exactly: the receiver gives nothing back, and the donor picks
 a transfer up to the tie point `rbar` that makes the attack on itself as small as possible.
@@ -230,7 +230,7 @@ lemma not_back (h1 : 0 < φ₁) (h2 : 0 < φ₂) (hτ : 0 < τ)
     ((hot_iff h1 h2 (by linarith) (by linarith)).mpr (by linarith)).le
   linarith
 
-/-- **Steps 1-3.** The equilibria are the transfers of the ESA that minimize the attack on it. -/
+/-- **Steps 2-4.** The equilibria are the transfers of the ESA that minimize the attack on it. -/
 theorem core (h1 : 0 < φ₁) (h2 : 0 < φ₂) (hc1 : 0 < c₁) (hc2 : 0 < c₂) (hτ : 0 < τ)
     (hκ : φ₁ / c₁ < φ₂ / c₂) (hT : Plays φ₁ φ₂ c₁ c₂ τ T) :
     Equilibrium φ₁ φ₂ c₁ c₂ τ T x y ↔

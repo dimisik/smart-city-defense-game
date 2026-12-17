@@ -153,7 +153,7 @@ def stage_2():
 
     Then delta = sigma = e and d2 = e^2 / phi2.
     """
-    print("--- Stage 2: the TO's best split")
+    print("--- Stage 2 (step 1): the TO's best split")
     phi2, e, tau, x1, x2 = Reals("phi2 delta tau x1 x2")
     # e <= phi2 means phi1/d1 <= phi2/d2; t and tau - t are the split of a rival plan.
     base = [phi2 > 0, e > 0, tau > 0, e <= phi2, t >= 0, t <= tau]
@@ -182,9 +182,9 @@ def stage_2():
             payoff(t, tau - t), payoff(n, tau - n), equal)
 
 
-def step_1():
+def step_2():
     """The payoffs above follow from Eq. 11 and the TO's best split."""
-    print("--- Stage 1, step 1: payoffs after the TO's best split")
+    print("--- Stage 1, step 2: payoffs after the TO's best split")
     y, d2, tau1 = Reals("y d2 tau1")
 
     def eq_11(phi, d, tau):
@@ -202,8 +202,8 @@ def step_1():
     compare("Psi^2, s > h+y", above, eq_11(g * g, d2, s - tau1), ict_payoff(m)[3:], equal)
 
 
-def step_2():
-    print("--- Stage 1, step 2: the receiver gains from a transfer; jump at the tie point")
+def step_3():
+    print("--- Stage 1, step 3: the receiver gains from a transfer; jump at the tie point")
     compare("Psi^2 strictly increasing", POSITIVE + [donor_side(m), n > m, n <= g],
             ict_payoff(m), ict_payoff(n), less)
     compare("Psi^1 jumps up at y = kappa (or is continuous, s >= 1)", POSITIVE,
@@ -214,9 +214,9 @@ def step_2():
             esa_payoff_past_tie(n), esa_payoff_past_tie(m), less)
 
 
-def step_4():
-    """Step 3 of the paper needs no algebra beyond step 2."""
-    print("--- Stage 1, step 4: the donor's best transfer")
+def step_5():
+    """Step 4 of the proof needs no algebra beyond steps 2 and 3."""
+    print("--- Stage 1, step 5: the donor's best transfer")
     # Why 1/2: in pair [3,2] the left payoff has P < -1, which puts it below 1/2,
     # and the right payoff has P >= -1, which puts it at 1/2 or above.
     half = [(3, 2)]
@@ -293,7 +293,7 @@ def theorems_2_to_4():
 
 
 def main():
-    for section in (stage_2, step_1, step_2, step_4, transfers_in_paper_symbols, theorems_2_to_4):
+    for section in (stage_2, step_2, step_3, step_5, transfers_in_paper_symbols, theorems_2_to_4):
         section()
     print("\nPASS" if not failed else f"\nFAIL: {failed}")
     return 0 if not failed else 1

@@ -2,7 +2,7 @@ import Mathlib
 import Scdg.Core
 
 /-!
-Step 4 of the proof of Theorem 5: the donor's best transfers in cases (i) to (iv).
+Step 5 of the proof of Theorem 5: the donor's best transfers in cases (i) to (iv).
 -/
 
 namespace Scdg

@@ -138,8 +138,8 @@ def theorem_5():
 
     SymPy does not simplify these reliably, so they are checked numerically only.
     """
-    y, gamma, u, q, s = sp.symbols("y gamma u q s", positive=True)
-    points = [{gamma: a, s: b, q: c} for a, b, c in itertools.product(
+    y, gamma, u, z, s = sp.symbols("y gamma u z s", positive=True)
+    points = [{gamma: a, s: b, z: c} for a, b, c in itertools.product(
         (sp.Rational(1, 7), 1, 3, 11), (sp.Rational(2, 3), 2, 5), (sp.Rational(1, 5), 1, 4))]
 
     def check_numeric(what, difference):
@@ -151,15 +151,15 @@ def theorem_5():
     check_numeric("... with height M = (1 + sqrt(1+gamma))/2", (h + y).subs(y, y_b) - (1 + sp.sqrt(1 + gamma)) / 2)
     check_numeric("h + y = 1 at the tie point", (h + y).subs(y, 1 / (1 + gamma)) - 1)
 
-    q_of_u = sp.sqrt(gamma * (u - 1)) - s * u             # (h - s)/y with u = 1/y
-    peak = 1 + gamma / (4 * s**2)                         # 1 + xi
-    check_numeric("q(u) = (h-s)/y peaks at u = 1 + xi", sp.diff(q_of_u, u).subs(u, peak))
-    check_numeric("q at the peak = gamma/(4s) - s", q_of_u.subs(u, peak) - (gamma / (4 * s) - s))
+    middle = s * u - sp.sqrt(gamma * (u - 1))             # (s - h)/y with u = 1/y, Step 5 (F3)
+    low = 1 + gamma / (4 * s**2)                          # 1 + xi
+    check_numeric("middle line s u - sqrt(gamma (u-1)) is lowest at u = 1 + xi", sp.diff(middle, u).subs(u, low))
+    check_numeric("middle line at its lowest = s - gamma/(4s)", middle.subs(u, low) - (s - gamma / (4 * s)))
 
-    # Here q stands for sqrt(xi), so s = sqrt(gamma) / (2q) and y_C = 1 / (1 + q^2).
-    y_c, h_c, s_c = 1 / (1 + q**2), sp.sqrt(gamma) * q / (1 + q**2), sp.sqrt(gamma) / (2 * q)
-    check_numeric("at y_C: h + y - s has the sign of sqrt(gamma) q^2 + 2q - sqrt(gamma)",
-                  (h_c + y_c - s_c) * 2 * q * (1 + q**2) - (sp.sqrt(gamma) * q**2 + 2 * q - sp.sqrt(gamma)))
+    # As in the proof, z = sqrt(xi), so s = sqrt(gamma) / (2z) and y_C = 1 / (1 + z^2).
+    y_c, h_c, s_c = 1 / (1 + z**2), sp.sqrt(gamma) * z / (1 + z**2), sp.sqrt(gamma) / (2 * z)
+    check_numeric("at y_C: h + y - s has the sign of sqrt(gamma) z^2 + 2z - sqrt(gamma)",
+                  (h_c + y_c - s_c) * 2 * z * (1 + z**2) - (sp.sqrt(gamma) * z**2 + 2 * z - sp.sqrt(gamma)))
 
 
 def main():

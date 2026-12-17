@@ -302,7 +302,7 @@ lemma vq_lt_of_strong (hs : 0 < s) (hγ : 0 < γ) (hq : 0 < q) (h : q < γ) : vq
     nlinarith [mul_pos (mul_pos hs hq) (sub_pos.mpr h)]
   linarith
 
-/-- Step 2: the receiver gains from every transfer up to the tie point. -/
+/-- Step 3: the receiver gains from every transfer up to the tie point. -/
 lemma wq_anti (hs : 0 < s) (hγ : 0 < γ) (hq : 0 < q) (h : q < q') (hq' : q' ≤ γ) :
     wq s γ q' < wq s γ q := by
   have hq0' : 0 < q' := hq.trans h
